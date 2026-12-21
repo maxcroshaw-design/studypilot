@@ -1,295 +1,367 @@
+
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
-
-<title>StudyPilot</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyPilot — Your Study Command Centre</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-* {
-  box-sizing: border-box;
+:root {
+  --bg:#090b14;
+  --panel:#111525;
+  --panel2:#171d30;
+  --border:#252c42;
+  --text:#f4f5ff;
+  --muted:#929bb5;
+  --purple:#8b70ff;
+  --blue:#50a7ff;
+  --green:#38d9a9;
+  --red:#ff7185;
 }
-
-body {
-  margin: 0;
-  padding: 28px 18px;
-  min-height: 100vh;
-  background: #080d1a;
-  color: #f1f5f9;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,Arial,sans-serif;
 }
-
-.app {
-  width: 100%;
-  max-width: 1100px;
-  margin: auto;
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:240px;background:#0d1120;border-right:1px solid var(--border);
+  padding:28px 18px;flex-shrink:0;
 }
-
-.app > h1 {
-  font-size: 38px;
-  letter-spacing: -1.5px;
-  margin-bottom: 5px;
-  color: #ffffff;
+.logo{font-size:22px;font-weight:800;margin-bottom:38px}
+.logo span{color:var(--purple)}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:2px;margin:25px 10px 12px}
+.nav{
+  padding:13px;border-radius:10px;color:var(--muted);
+  margin:5px 0;cursor:pointer;font-size:13px;
 }
-
-.app > h1::first-letter {
-  color: #a78bfa;
+.nav.active,.nav:hover{background:#211d3c;color:white}
+.main{flex:1;padding:35px;max-width:1500px;margin:auto;width:100%}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:15px}
+h1{font-size:27px;margin:0 0 7px}
+.subtitle{color:var(--muted);font-size:13px}
+.date{color:var(--muted);font-size:12px}
+.btn{
+  background:var(--purple);color:white;border:0;border-radius:9px;
+  padding:12px 17px;font-weight:700;font-size:12px;
 }
-
-.app > p {
-  color: #94a3b8;
-  margin-bottom: 32px;
-  font-size: 15px;
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{background:var(--panel2);border:1px solid var(--border)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:23px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:15px;padding:20px;
 }
-
-section {
-  background: #111a2d;
-  border: 1px solid #25324b;
-  border-radius: 18px;
-  padding: 25px;
-  margin-bottom: 22px;
-  box-shadow: 0 8px 30px rgba(0,0,0,.15);
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-number{font-size:29px;font-weight:800;margin:12px 0 5px}
+.stat-foot{font-size:11px;color:var(--green)}
+.content{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+h2{font-size:16px;margin:0}
+.small{font-size:11px;color:var(--muted)}
+.progress{height:7px;background:#252b40;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:20px}
+.subject{padding:13px 0;border-bottom:1px solid var(--border)}
+.subject:last-child{border:0}
+.subject-top{display:flex;justify-content:space-between;font-size:13px}
+.subject-meta{font-size:11px;color:var(--muted);margin-top:6px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.session{
+  display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);
+  align-items:center;
 }
-
-section h2 {
-  font-size: 19px;
-  font-weight: 650;
-  margin: 0 0 20px;
-  color: #e2e8f0;
+.session:last-child{border:0}
+.session-time{font-size:11px;color:var(--muted);width:65px}
+.session-info{flex:1}
+.session-name{font-size:13px;font-weight:600}
+.session-duration{font-size:11px;color:var(--muted);margin-top:5px}
+.done{
+  border:1px solid var(--border);background:transparent;color:var(--green);
+  border-radius:7px;padding:7px 9px;font-size:11px;
 }
-
-input:not([type="checkbox"]) {
-  width: 100%;
-  max-width: 100%;
-  padding: 14px 15px;
-  margin: 6px 0;
-  border: 1px solid #34435f;
-  border-radius: 10px;
-  background: #0b1425;
-  color: white;
-  font-size: 15px;
-  outline: none;
+.done.completed{background:#14392f}
+.bottom{margin-top:18px}
+.panel{display:none}
+.panel.active{display:block}
+input,select{
+  width:100%;background:#0d1220;color:white;border:1px solid var(--border);
+  padding:12px;border-radius:8px;outline:none;margin:7px 0 15px;
 }
-
-input:focus {
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 3px rgba(139,92,246,.15);
+label{font-size:12px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.empty{color:var(--muted);font-size:12px;padding:20px 0}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day{
+  background:var(--panel2);padding:12px 8px;border-radius:10px;
+  text-align:center;min-height:95px;font-size:11px;
 }
-
-input::placeholder {
-  color: #71809a;
+.day strong{display:block;margin-bottom:10px}
+.day span{color:var(--purple)}
+.notice{font-size:11px;color:var(--muted);line-height:1.6}
+footer{text-align:center;color:#66708b;font-size:10px;margin-top:35px}
+@media(max-width:900px){
+ .sidebar{width:190px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .content{grid-template-columns:1fr}
 }
-
-button {
-  border: none;
-  border-radius: 10px;
-  padding: 13px 19px;
-  margin-top: 10px;
-  background: linear-gradient(110deg, #8b5cf6, #6366f1);
-  color: white;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform .2s, filter .2s;
+@media(max-width:600px){
+ .layout{display:block}
+ .sidebar{width:100%;padding:14px;border-right:0;border-bottom:1px solid var(--border)}
+ .logo{margin:0 0 12px}
+ .nav-label{display:none}
+ .navs{display:flex;overflow-x:auto;gap:5px}
+ .nav{white-space:nowrap;margin:0;padding:10px}
+ .main{padding:20px 14px}
+ .top{align-items:flex-start;flex-direction:column}
+ .stats{gap:9px}
+ .card{padding:15px}
+ .stat-number{font-size:24px}
+ .week-grid{grid-template-columns:repeat(2,1fr)}
 }
-
-button:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.12);
-}
-
-ul {
-  padding-left: 20px;
-}
-
-li {
-  color: #cbd5e1;
-  padding: 8px 0;
-}
-
-li button {
-  margin-left: 12px;
-  padding: 7px 12px;
-  background: #35243a;
-  color: #fda4af;
-}
-
-#plan {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-  color: #cbd5e1;
-}
-
-#plan h3 {
-  grid-column: 1 / -1;
-  margin: 12px 0 0;
-  color: #c4b5fd;
-  font-size: 18px;
-}
-
-#plan > div {
-  background: #17243b;
-  border: 1px solid #2b3a56;
-  border-radius: 12px;
-  padding: 15px;
-}
-
-#plan input[type="checkbox"] {
-  accent-color: #8b5cf6;
-  width: 17px;
-  height: 17px;
-  vertical-align: middle;
-}
-
-#plan input:checked + span {
-  color: #64748b;
-  text-decoration: line-through;
-}
-
-@media (max-width: 600px) {
-  body {
-    padding: 20px 13px;
-  }
-
-  .app > h1 {
-    font-size: 32px;
-  }
-
-  section {
-    padding: 19px;
-  }
-
-  #plan {
-    grid-template-columns: 1fr;
-  }
-}
-
-
 </style>
-
 </head>
-
 <body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="logo">Study<span>Pilot.</span></div>
+  <div class="nav-label">WORKSPACE</div>
+  <div class="navs">
+    <div class="nav active" data-page="dashboard">◈ Dashboard</div>
+    <div class="nav" data-page="subjects">▤ My subjects</div>
+    <div class="nav" data-page="timetable">▦ Timetable</div>
+    <div class="nav" data-page="progress">◉ Progress</div>
+  </div>
+  <div class="nav-label">YOUR SPACE</div>
+  <p class="notice">Your personal study command centre. Build better habits, one session at a time.</p>
+</aside>
 
-<div class="app">
-  <h1>📚 StudyPilot</h1>
-  <p>Your personal revision planner</p>
+<main class="main">
+  <div class="top">
+    <div>
+      <h1 id="greeting">Welcome back 👋</h1>
+      <div class="subtitle">Let's make today count.</div>
+    </div>
+    <div class="date" id="today"></div>
+  </div>
 
-  <section>
-    <h2>Add a subject</h2>
-    <input id="subject" placeholder="e.g. Maths">
-    <input id="exam" type="date">
-    <button onclick="addSubject()">Add subject</button>
+  <section id="dashboard" class="panel active">
+    <div class="stats">
+      <div class="card"><div class="stat-label">Total subjects</div><div class="stat-number" id="totalSubjects">0</div><div class="stat-foot">Your learning areas</div></div>
+      <div class="card"><div class="stat-label">Study sessions</div><div class="stat-number" id="totalSessions">0</div><div class="stat-foot">Scheduled this week</div></div>
+      <div class="card"><div class="stat-label">Completed</div><div class="stat-number" id="completed">0</div><div class="stat-foot">Sessions finished</div></div>
+      <div class="card"><div class="stat-label">Completion rate</div><div class="stat-number" id="rate">0%</div><div class="stat-foot">Keep going!</div></div>
+    </div>
+    <div class="content">
+      <div class="card">
+        <div class="section-head"><h2>Your subjects</h2><span class="small" id="subjectCount">0 subjects</span></div>
+        <div id="dashboardSubjects" class="empty">Add your first subject to get started.</div>
+      </div>
+      <div class="card">
+        <div class="section-head"><h2>Today's sessions</h2><span class="small">Your plan</span></div>
+        <div id="todaySessions" class="empty">Generate a timetable to see your sessions.</div>
+      </div>
+    </div>
+    <div class="card bottom">
+      <div class="section-head"><h2>Weekly overview</h2><button class="btn secondary" onclick="generatePlan()">Generate plan</button></div>
+      <div class="week-grid" id="weekOverview"></div>
+    </div>
   </section>
 
-  <section>
-    <h2>Your subjects</h2>
-    <ul id="subjects"></ul>
+  <section id="subjects" class="panel">
+    <div class="section-head"><div><h2>My subjects</h2><p class="subtitle">Manage your subjects and exam dates.</p></div></div>
+    <div class="card">
+      <h2>Add a subject</h2>
+      <div class="form-grid">
+        <div><label>Subject name</label><input id="subjectName" placeholder="e.g. Mathematics"></div>
+        <div><label>Exam date</label><input id="examDate" type="date"></div>
+        <div><label>Priority</label><select id="priority"><option value="High">High</option><option value="Medium" selected>Medium</option><option value="Low">Low</option></select></div>
+        <div><label>Colour</label><select id="subjectColour"><option value="#8b70ff">Purple</option><option value="#50a7ff">Blue</option><option value="#38d9a9">Green</option><option value="#ffb86b">Orange</option><option value="#ff7185">Pink</option></select></div>
+      </div>
+      <button class="btn" onclick="addSubject()">+ Add subject</button>
+    </div>
+    <div class="card bottom">
+      <div class="section-head"><h2>Your subjects</h2></div>
+      <div id="allSubjects" class="empty">No subjects added yet.</div>
+    </div>
   </section>
 
-  <section>
-    <h2>Daily study time</h2>
-    <input id="hours" type="number" min="1" max="8" value="2">
-    <button onclick="makePlan()">Generate my study plan</button>
+  <section id="timetable" class="panel">
+    <div class="section-head"><div><h2>Your timetable</h2><p class="subtitle">Your personalised weekly revision plan.</p></div><button class="btn" onclick="generatePlan()">↻ Regenerate</button></div>
+    <div class="card">
+      <div class="form-grid">
+        <div><label>Minutes available per day</label><select id="dailyMinutes"><option value="30">30 minutes</option><option value="60" selected>1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option><option value="180">3 hours</option></select></div>
+        <div><label>Session length</label><select id="sessionLength"><option value="25">25 minutes</option><option value="30">30 minutes</option><option value="45" selected>45 minutes</option><option value="60">60 minutes</option></select></div>
+      </div>
+      <button class="btn" onclick="generatePlan()">Generate my timetable</button>
+      <p class="notice">The planner distributes your subjects across the week, giving priority to exams that are closer and subjects marked High.</p>
+    </div>
+    <div class="card bottom"><div class="section-head"><h2>Scheduled sessions</h2><span class="small" id="planLabel">No plan yet</span></div><div id="allSessions" class="empty">Add subjects and generate your plan.</div></div>
   </section>
 
-  <section>
-    <h2>Your revision plan</h2>
-    <div id="plan">Add subjects to get started!</div>
+  <section id="progress" class="panel">
+    <h2>Your progress</h2>
+    <p class="subtitle">See how your revision is going.</p>
+    <div class="stats">
+      <div class="card"><div class="stat-label">Completed sessions</div><div class="stat-number" id="progressDone">0</div></div>
+      <div class="card"><div class="stat-label">Remaining sessions</div><div class="stat-number" id="remaining">0</div></div>
+      <div class="card"><div class="stat-label">Total study time</div><div class="stat-number" id="studyTime">0m</div></div>
+      <div class="card"><div class="stat-label">Overall progress</div><div class="stat-number" id="progressRate">0%</div></div>
+    </div>
+    <div class="card"><h2>Completion</h2><div class="progress"><div id="progressBar" style="width:0%"></div></div><p class="notice" id="progressMessage">Complete your first session to start tracking your progress.</p></div>
   </section>
+  <footer>STUDYPILOT · YOUR STUDY COMMAND CENTRE</footer>
+</main>
 </div>
 
 <script>
+const $ = id => document.getElementById(id);
+let subjects = JSON.parse(localStorage.getItem("sp_subjects") || "[]");
+let sessions = JSON.parse(localStorage.getItem("sp_sessions") || "[]");
 
-let subjects = JSON.parse(localStorage.getItem("subjects") || "[]");
+const save = () => {
+  localStorage.setItem("sp_subjects",JSON.stringify(subjects));
+  localStorage.setItem("sp_sessions",JSON.stringify(sessions));
+};
 
-function save() {
-  localStorage.setItem("subjects", JSON.stringify(subjects));
+function showPage(page){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+  $(page).classList.add("active");
+  document.querySelector(`[data-page="${page}"]`).classList.add("active");
+  render();
 }
+document.querySelectorAll(".nav").forEach(n=>{
+  n.addEventListener("click",()=>showPage(n.dataset.page));
+});
 
-function addSubject() {
-  const name = document.getElementById("subject").value.trim();
-  const exam = document.getElementById("exam").value;
-
-  if (!name || !exam) {
-    alert("Enter a subject and exam date!");
-    return;
-  }
-
-  subjects.push({ name, exam });
-  save();
-  showSubjects();
-
-  document.getElementById("subject").value = "";
-  document.getElementById("exam").value = "";
-}
-
-function showSubjects() {
-  const list = document.getElementById("subjects");
-  list.innerHTML = "";
-
-  subjects.forEach((s, i) => {
-    const li = document.createElement("li");
-    li.textContent = s.name + " — Exam: " + s.exam;
-
-    const remove = document.createElement("button");
-    remove.textContent = "Remove";
-    remove.onclick = () => {
-      subjects.splice(i, 1);
-      save();
-      showSubjects();
-    };
-
-    li.appendChild(remove);
-    list.appendChild(li);
+function addSubject(){
+  const name=$("subjectName").value.trim();
+  const date=$("examDate").value;
+  if(!name){alert("Enter a subject name first.");return;}
+  subjects.push({
+    id:Date.now()+Math.random(),
+    name,date,
+    priority:$("priority").value,
+    colour:$("subjectColour").value
   });
+  $("subjectName").value="";
+  save();render();
+  alert("Subject added!");
 }
 
-function makePlan() {
-  if (subjects.length === 0) {
-    alert("Add a subject first!");
-    return;
-  }
+function deleteSubject(id){
+  subjects=subjects.filter(s=>s.id!==id);
+  sessions=sessions.filter(s=>s.subjectId!==id);
+  save();render();
+}
 
-  const hours = Math.max(1, Math.min(8,
-    Number(document.getElementById("hours").value) || 1
-  ));
-
-  const plan = document.getElementById("plan");
-  plan.innerHTML = "";
-
-  for (let day = 0; day < 7; day++) {
-    const heading = document.createElement("h3");
-    heading.textContent = "Day " + (day + 1);
-    plan.appendChild(heading);
-
-    for (let i = 0; i < hours; i++) {
-      const subject = subjects[(day * hours + i) % subjects.length];
-      const task = document.createElement("div");
-
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-
-      const label = document.createElement("span");
-      label.textContent = " " + subject.name + " — Revision session";
-
-      task.appendChild(checkbox);
-      task.appendChild(label);
-      plan.appendChild(task);
+function generatePlan(){
+  if(!subjects.length){alert("Add some subjects first!");showPage("subjects");return;}
+  const minutes=Number($("dailyMinutes").value);
+  const length=Number($("sessionLength").value);
+  const count=Math.max(1,Math.floor(minutes/length));
+  const sorted=[...subjects].sort((a,b)=>{
+    const days=s=>s.date?(new Date(s.date)-new Date())/86400000:999;
+    const priority=s=>s.priority==="High"?0:s.priority==="Medium"?1:2;
+    return priority(a)-priority(b) || days(a)-days(b);
+  });
+  sessions=[];
+  const today=new Date();
+  for(let day=0;day<7;day++){
+    for(let slot=0;slot<count;slot++){
+      const subject=sorted[(day*count+slot)%sorted.length];
+      const date=new Date(today);
+      date.setDate(today.getDate()+day);
+      sessions.push({
+        id:Date.now()+day*100+slot,
+        subjectId:subject.id,
+        subject:subject.name,
+        date:date.toISOString().slice(0,10),
+        duration:length,
+        completed:false
+      });
     }
   }
+  save();render();
+  showPage("timetable");
 }
 
-showSubjects();
+function toggleSession(id){
+  const session=sessions.find(s=>s.id===id);
+  if(session)session.completed=!session.completed;
+  save();render();
+}
 
+function renderSubjects(){
+  const html=subjects.map(s=>{
+    const exam=s.date?new Date(s.date+"T00:00:00").toLocaleDateString("en-GB"):"No exam date";
+    return `<div class="subject">
+      <div class="subject-top"><strong><span class="dot" style="background:${s.colour}"></span>${escapeHTML(s.name)}</strong><button class="done" onclick="deleteSubject(${s.id})">Remove</button></div>
+      <div class="subject-meta">${exam} · ${s.priority} priority</div>
+    </div>`;
+  }).join("")||'<div class="empty">No subjects yet. Add one above!</div>';
+  $("allSubjects").innerHTML=html;
+  $("dashboardSubjects").innerHTML=html;
+  $("subjectCount").textContent=subjects.length+" subjects";
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function sessionHTML(s){
+  return `<div class="session">
+    <div class="session-time">${s.date.slice(5).replace("-","/")}</div>
+    <div class="session-info"><div class="session-name">${escapeHTML(s.subject)}</div><div class="session-duration">${s.duration} minutes</div></div>
+    <button class="done ${s.completed?"completed":""}" onclick="toggleSession(${s.id})">${s.completed?"✓ Done":"Complete"}</button>
+  </div>`;
+}
+
+function renderSessions(){
+  const today=new Date().toISOString().slice(0,10);
+  const todayList=sessions.filter(s=>s.date===today);
+  $("todaySessions").innerHTML=todayList.map(sessionHTML).join("")||'<div class="empty">No sessions scheduled for today.</div>';
+  $("allSessions").innerHTML=sessions.map(sessionHTML).join("")||'<div class="empty">Generate your timetable to see your sessions.</div>';
+  $("planLabel").textContent=sessions.length+" sessions";
+  const week=$("weekOverview");
+  week.innerHTML="";
+  for(let i=0;i<7;i++){
+    const date=new Date();date.setDate(date.getDate()+i);
+    const key=date.toISOString().slice(0,10);
+    const items=sessions.filter(s=>s.date===key);
+    week.innerHTML+=`<div class="day"><strong>${date.toLocaleDateString("en-GB",{weekday:"short"})}</strong><span>${items.length} sessions</span><p class="small">${items.filter(s=>s.completed).length} done</p></div>`;
+  }
+}
+
+function renderStats(){
+  const total=sessions.length;
+  const done=sessions.filter(s=>s.completed).length;
+  const rate=total?Math.round(done/total*100):0;
+  const minutes=sessions.filter(s=>s.completed).reduce((sum,s)=>sum+s.duration,0);
+  $("totalSubjects").textContent=subjects.length;
+  $("totalSessions").textContent=total;
+  $("completed").textContent=done;
+  $("rate").textContent=rate+"%";
+  $("progressDone").textContent=done;
+  $("remaining").textContent=total-done;
+  $("studyTime").textContent=minutes>=60?Math.floor(minutes/60)+"h "+minutes%60+"m":minutes+"m";
+  $("progressRate").textContent=rate+"%";
+  $("progressBar").style.width=rate+"%";
+  $("progressMessage").textContent=total?`${done} of ${total} sessions completed. ${rate}% progress.`:"Complete your first session to start tracking your progress.";
+}
+
+function render(){
+  renderSubjects();renderSessions();renderStats();
+}
+
+const hour=new Date().getHours();
+$("greeting").textContent=(hour<12?"Good morning":hour<18?"Good afternoon":"Good evening")+" 👋";
+$("today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+render();
 </script>
-
 </body>
-
 </html>
-
-  
-  
