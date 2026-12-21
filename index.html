@@ -145,7 +145,7 @@ label{display:block;color:#aeb9d0;font-size:12px;margin:12px 0 6px}
  <button class="active" data-page="overview">◈<br>Home</button><button data-page="timetable">▦<br>Plan</button><button data-page="subjects">▤<br>Subjects</button><button data-page="ai">✧<br>AI</button>
 </div>
 <script>
-const API_URL="PASTE_YOUR_CLOUDFLARE_WORKER_URL_HERE";
+const API_URL="https://studypilot-ai.maxcroshaw.workers.dev";
 const $=id=>document.getElementById(id);
 let subjects=JSON.parse(localStorage.getItem("sp_subjects")||"[]");
 let sessions=JSON.parse(localStorage.getItem("sp_sessions")||"[]");
