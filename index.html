@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<title>StudyPilot</title>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0b1020;
+  color: #f1f5f9;
+  font-family: Arial, sans-serif;
+}
+
+.topbar {
+  height: 70px;
+  padding: 0 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #202a40;
+}
+
+.logo {
+  color: white;
+  font-size: 23px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.logo span, .hero h1 span {
+  color: #818cf8;
+}
+
+.version, .eyebrow {
+  color: #818cf8;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.container {
+  width: min(850px, 90%);
+  margin: 55px auto;
+}
+
+.hero {
+  margin-bottom: 35px;
+}
+
+.hero h1 {
+  font-size: clamp(38px, 7vw, 65px);
+  line-height: 1.08;
+  margin: 15px 0;
+}
+
+.subtitle, .muted {
+  color: #94a3b8;
+  line-height: 1.6;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 25px;
+}
+
+.stat, .panel {
+  background: #141d31;
+  border: 1px solid #27344d;
+  border-radius: 13px;
+  padding: 22px;
+}
+
+.stat span {
+  display: block;
+  color: #94a3b8;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 28px;
+  margin-top: 10px;
+}
+
+.panel {
+  margin-bottom: 20px;
+}
+
+.panel h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
+
+label {
+  display: block;
+  margin: 18px 0 8px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+input, select {
+  width: 100%;
+  padding: 13px;
+  background: #0b1020;
+  border: 1px solid #35435e;
+  border-radius: 7px;
+  color: white;
+  font-size: 14px;
+}
+
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 17px;
+  background: #6366f1;
+  color: white;
+  border: 0;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #818cf8;
+}
+
+.generate {
+  background: #4f46e5;
+}
+
+.subject-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.subject {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #0b1020;
+  padding: 13px;
+  border-radius: 8px;
+}
+
+.subject small {
+  color: #94a3b8;
+}
+
+.delete {
+  width: auto;
+  margin: 0;
+  padding: 7px 10px;
+  background: #3b2636;
+}
+
+.plan-heading {
+  display: flex;
+  justify-content: space-between;
+}
+
+.day {
+  margin-top: 18px;
+}
+
+.day h3 {
+  color: #a5b4fc;
+  font-size: 14px;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #0b1020;
+  border: 1px solid #27344d;
+  padding: 13px;
+  margin-top: 8px;
+  border-radius: 8px;
+}
+
+.task input {
+  width: 18px;
+  height: 18px;
+  accent-color: #818cf8;
+}
+
+.task.done span {
+  text-decoration: line-through;
+  color: #64748b;
+}
+
+.empty {
+  text-align: center;
+  padding: 30px 10px;
+  color: #94a3b8;
+}
+
+.empty-icon {
+  font-size: 35px;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  padding: 30px;
+}
+
+@media (max-width: 550px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .container {
+    margin-top: 35px;
+  }
+
+  .topbar {
+    padding: 0 5%;
+  }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="app">
+  <h1>📚 StudyPilot</h1>
+  <p>Your personal revision planner</p>
+
+  <section>
+    <h2>Add a subject</h2>
+    <input id="subject" placeholder="e.g. Maths">
+    <input id="exam" type="date">
+    <button onclick="addSubject()">Add subject</button>
+  </section>
+
+  <section>
+    <h2>Your subjects</h2>
+    <ul id="subjects"></ul>
+  </section>
+
+  <section>
+    <h2>Daily study time</h2>
+    <input id="hours" type="number" min="1" max="8" value="2">
+    <button onclick="makePlan()">Generate my study plan</button>
+  </section>
+
+  <section>
+    <h2>Your revision plan</h2>
+    <div id="plan">Add subjects to get started!</div>
+  </section>
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+let subjects = JSON.parse(localStorage.getItem("sp_subjects") || "[]");
+let tasks = JSON.parse(localStorage.getItem("sp_tasks") || "[]");
+
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+
+$("examDate").min = toDateString(today);
+
+function toDateString(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function save() {
+  localStorage.setItem("sp_subjects", JSON.stringify(subjects));
+  localStorage.setItem("sp_tasks", JSON.stringify(tasks));
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
+
+function render() {
+  $("subjectCount").textContent = subjects.length;
+
+  const completed = tasks.filter(task => task.done).length;
+  $("completedCount").textContent = completed;
+  $("progress").textContent = tasks.length
+    ? Math.round(completed / tasks.length * 100) + "%"
+    : "0%";
+
+  $("subjectList").innerHTML = subjects.map(subject => `
+    <div class="subject">
+      <div>
+        <strong>${escapeHTML(subject.name)}</strong><br>
+        <small>Exam: ${escapeHTML(subject.date)}</small>
+      </div>
+      <button class="delete" data-delete="${subject.id}">Remove</button>
+    </div>
+  `).join("");
+
+  $("subjectList").querySelectorAll("[data-delete]").forEach(button => {
+    button.addEventListener("click", () => {
+      const id = Number(button.dataset.delete);
+      subjects = subjects.filter(subject => subject.id !== id);
+      tasks = tasks.filter(task => task.subjectId !== id);
+      save();
+      render();
+    });
+  });
+
+  renderPlan();
+}
+
+$("subjectForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const name = $("subjectName").value.trim();
+  const date = $("examDate").value;
+
+  if (!name || !date) return;
+
+  if (date < toDateString(today)) {
+    alert("Please choose a future exam date.");
+    return;
+  }
+
+  if (subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) {
+    alert("You've already added that subject.");
+    return;
+  }
+
+  subjects.push({
+    id: Date.now(),
+    name,
+    date
+  });
+
+  save();
+  event.target.reset();
+  render();
+});
+
+$("generateBtn").addEventListener("click", () => {
+  if (subjects.length === 0) {
+    alert("Add at least one subject first!");
+    return;
+  }
+
+  const hours = Number($("hours").value);
+  const sessionsPerDay = hours * 2;
+  const ordered = [...subjects].sort((a, b) =>
+    a.date.localeCompare(b.date)
+  );
+
+  tasks = [];
+  let subjectIndex = 0;
+
+  for (let day = 0; day < 7; day++) {
+    const date = new Date(today);
+    date.setDate(date.getDate() + day);
+
+    for (let session = 0; session < sessionsPerDay; session++) {
+      const available = ordered.filter(subject =>
+        subject.date >= toDateString(date)
+      );
+
+      if (available.length === 0) break;
+
+      const subject = available[subjectIndex % available.length];
+      subjectIndex++;
+
+      tasks.push({
+        id: Date.now() + tasks.length,
+        subjectId: subject.id,
+        subject: subject.name,
+        date: toDateString(date),
+        done: false
+      });
+    }
+  }
+
+  save();
+  render();
+});
+
+function renderPlan() {
+  if (tasks.length === 0) {
+    $("plan").innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">📚</div>
+        <h3>Your plan starts here</h3>
+        <p>Add subjects and generate your first revision timetable.</p>
+      </div>`;
+    return;
+  }
+
+  const grouped = {};
+
+  tasks.forEach(task => {
+    if (!grouped[task.date]) grouped[task.date] = [];
+    grouped[task.date].push(task);
+  });
+
+  $("plan").innerHTML = Object.entries(grouped).map(([date, dayTasks]) => `
+    <div class="day">
+      <h3>${new Date(date + "T00:00:00").toLocaleDateString(
+        "en-GB",
+        { weekday: "long", day: "numeric", month: "long" }
+      )}</h3>
+      ${dayTasks.map(task => `
+        <label class="task ${task.done ? "done" : ""}">
+          <input type="checkbox"
+            data-task="${task.id}"
+            ${task.done ? "checked" : ""}>
+          <span>${escapeHTML(task.subject)} · 30 minutes</span>
+        </label>
+      `).join("")}
+    </div>
+  `).join("");
+
+  $("plan").querySelectorAll("[data-task]").forEach(input => {
+    input.addEventListener("change", () => {
+      const task = tasks.find(t => t.id === Number(input.dataset.task));
+      if (!task) return;
+      task.done = input.checked;
+      save();
+      render();
+    });
+  });
+}
+
+render();
+</script>
+
+</body>
+
+</html>
+
+  
+  
