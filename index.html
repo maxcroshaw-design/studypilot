@@ -268,189 +268,87 @@ footer {
 
 <script>
 
-const $ = id => document.getElementById(id);
-
-let subjects = JSON.parse(localStorage.getItem("sp_subjects") || "[]");
-let tasks = JSON.parse(localStorage.getItem("sp_tasks") || "[]");
-
-const today = new Date();
-today.setHours(0, 0, 0, 0);
-
-$("examDate").min = toDateString(today);
-
-function toDateString(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
+let subjects = JSON.parse(localStorage.getItem("subjects") || "[]");
 
 function save() {
-  localStorage.setItem("sp_subjects", JSON.stringify(subjects));
-  localStorage.setItem("sp_tasks", JSON.stringify(tasks));
+  localStorage.setItem("subjects", JSON.stringify(subjects));
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
+function addSubject() {
+  const name = document.getElementById("subject").value.trim();
+  const exam = document.getElementById("exam").value;
 
-function render() {
-  $("subjectCount").textContent = subjects.length;
-
-  const completed = tasks.filter(task => task.done).length;
-  $("completedCount").textContent = completed;
-  $("progress").textContent = tasks.length
-    ? Math.round(completed / tasks.length * 100) + "%"
-    : "0%";
-
-  $("subjectList").innerHTML = subjects.map(subject => `
-    <div class="subject">
-      <div>
-        <strong>${escapeHTML(subject.name)}</strong><br>
-        <small>Exam: ${escapeHTML(subject.date)}</small>
-      </div>
-      <button class="delete" data-delete="${subject.id}">Remove</button>
-    </div>
-  `).join("");
-
-  $("subjectList").querySelectorAll("[data-delete]").forEach(button => {
-    button.addEventListener("click", () => {
-      const id = Number(button.dataset.delete);
-      subjects = subjects.filter(subject => subject.id !== id);
-      tasks = tasks.filter(task => task.subjectId !== id);
-      save();
-      render();
-    });
-  });
-
-  renderPlan();
-}
-
-$("subjectForm").addEventListener("submit", event => {
-  event.preventDefault();
-
-  const name = $("subjectName").value.trim();
-  const date = $("examDate").value;
-
-  if (!name || !date) return;
-
-  if (date < toDateString(today)) {
-    alert("Please choose a future exam date.");
+  if (!name || !exam) {
+    alert("Enter a subject and exam date!");
     return;
   }
 
-  if (subjects.some(s => s.name.toLowerCase() === name.toLowerCase())) {
-    alert("You've already added that subject.");
-    return;
-  }
-
-  subjects.push({
-    id: Date.now(),
-    name,
-    date
-  });
-
+  subjects.push({ name, exam });
   save();
-  event.target.reset();
-  render();
-});
+  showSubjects();
 
-$("generateBtn").addEventListener("click", () => {
+  document.getElementById("subject").value = "";
+  document.getElementById("exam").value = "";
+}
+
+function showSubjects() {
+  const list = document.getElementById("subjects");
+  list.innerHTML = "";
+
+  subjects.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.textContent = s.name + " — Exam: " + s.exam;
+
+    const remove = document.createElement("button");
+    remove.textContent = "Remove";
+    remove.onclick = () => {
+      subjects.splice(i, 1);
+      save();
+      showSubjects();
+    };
+
+    li.appendChild(remove);
+    list.appendChild(li);
+  });
+}
+
+function makePlan() {
   if (subjects.length === 0) {
-    alert("Add at least one subject first!");
+    alert("Add a subject first!");
     return;
   }
 
-  const hours = Number($("hours").value);
-  const sessionsPerDay = hours * 2;
-  const ordered = [...subjects].sort((a, b) =>
-    a.date.localeCompare(b.date)
-  );
+  const hours = Math.max(1, Math.min(8,
+    Number(document.getElementById("hours").value) || 1
+  ));
 
-  tasks = [];
-  let subjectIndex = 0;
+  const plan = document.getElementById("plan");
+  plan.innerHTML = "";
 
   for (let day = 0; day < 7; day++) {
-    const date = new Date(today);
-    date.setDate(date.getDate() + day);
+    const heading = document.createElement("h3");
+    heading.textContent = "Day " + (day + 1);
+    plan.appendChild(heading);
 
-    for (let session = 0; session < sessionsPerDay; session++) {
-      const available = ordered.filter(subject =>
-        subject.date >= toDateString(date)
-      );
+    for (let i = 0; i < hours; i++) {
+      const subject = subjects[(day * hours + i) % subjects.length];
+      const task = document.createElement("div");
 
-      if (available.length === 0) break;
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
 
-      const subject = available[subjectIndex % available.length];
-      subjectIndex++;
+      const label = document.createElement("span");
+      label.textContent = " " + subject.name + " — Revision session";
 
-      tasks.push({
-        id: Date.now() + tasks.length,
-        subjectId: subject.id,
-        subject: subject.name,
-        date: toDateString(date),
-        done: false
-      });
+      task.appendChild(checkbox);
+      task.appendChild(label);
+      plan.appendChild(task);
     }
   }
-
-  save();
-  render();
-});
-
-function renderPlan() {
-  if (tasks.length === 0) {
-    $("plan").innerHTML = `
-      <div class="empty">
-        <div class="empty-icon">📚</div>
-        <h3>Your plan starts here</h3>
-        <p>Add subjects and generate your first revision timetable.</p>
-      </div>`;
-    return;
-  }
-
-  const grouped = {};
-
-  tasks.forEach(task => {
-    if (!grouped[task.date]) grouped[task.date] = [];
-    grouped[task.date].push(task);
-  });
-
-  $("plan").innerHTML = Object.entries(grouped).map(([date, dayTasks]) => `
-    <div class="day">
-      <h3>${new Date(date + "T00:00:00").toLocaleDateString(
-        "en-GB",
-        { weekday: "long", day: "numeric", month: "long" }
-      )}</h3>
-      ${dayTasks.map(task => `
-        <label class="task ${task.done ? "done" : ""}">
-          <input type="checkbox"
-            data-task="${task.id}"
-            ${task.done ? "checked" : ""}>
-          <span>${escapeHTML(task.subject)} · 30 minutes</span>
-        </label>
-      `).join("")}
-    </div>
-  `).join("");
-
-  $("plan").querySelectorAll("[data-task]").forEach(input => {
-    input.addEventListener("change", () => {
-      const task = tasks.find(t => t.id === Number(input.dataset.task));
-      if (!task) return;
-      task.done = input.checked;
-      save();
-      render();
-    });
-  });
 }
 
-render();
+showSubjects();
+
 </script>
 
 </body>
