@@ -14,324 +14,159 @@
 
 body {
   margin: 0;
-  background: #0b1020;
+  padding: 28px 18px;
+  min-height: 100vh;
+  background: #080d1a;
   color: #f1f5f9;
-  font-family: Arial, sans-serif;
-}
-
-.topbar {
-  height: 70px;
-  padding: 0 8%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #202a40;
-}
-
-.logo {
-  color: white;
-  font-size: 23px;
-  font-weight: bold;
-  text-decoration: none;
-}
-
-.logo span, .hero h1 span {
-  color: #818cf8;
-}
-
-.version, .eyebrow {
-  color: #818cf8;
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-
-.container {
-  width: min(850px, 90%);
-  margin: 55px auto;
-}
-
-.hero {
-  margin-bottom: 35px;
-}
-
-.hero h1 {
-  font-size: clamp(38px, 7vw, 65px);
-  line-height: 1.08;
-  margin: 15px 0;
-}
-
-.subtitle, .muted {
-  color: #94a3b8;
-  line-height: 1.6;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 25px;
-}
-
-.stat, .panel {
-  background: #141d31;
-  border: 1px solid #27344d;
-  border-radius: 13px;
-  padding: 22px;
-}
-
-.stat span {
-  display: block;
-  color: #94a3b8;
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-.stat strong {
-  display: block;
-  font-size: 28px;
-  margin-top: 10px;
-}
-
-.panel {
-  margin-bottom: 20px;
-}
-
-.panel h2 {
-  font-size: 19px;
-  margin-top: 0;
-}
-
-label {
-  display: block;
-  margin: 18px 0 8px;
-  font-size: 13px;
-  color: #cbd5e1;
-}
-
-input, select {
-  width: 100%;
-  padding: 13px;
-  background: #0b1020;
-  border: 1px solid #35435e;
-  border-radius: 7px;
-  color: white;
-  font-size: 14px;
-}
-
-button {
-  width: 100%;
-  padding: 13px;
-  margin-top: 17px;
-  background: #6366f1;
-  color: white;
-  border: 0;
-  border-radius: 7px;
-  font-size: 14px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #818cf8;
-}
-
-.generate {
-  background: #4f46e5;
-}
-
-.subject-list {
-  display: grid;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.subject {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  background: #0b1020;
-  padding: 13px;
-  border-radius: 8px;
-}
-
-.subject small {
-  color: #94a3b8;
-}
-
-.delete {
-  width: auto;
-  margin: 0;
-  padding: 7px 10px;
-  background: #3b2636;
-}
-
-.plan-heading {
-  display: flex;
-  justify-content: space-between;
-}
-
-.day {
-  margin-top: 18px;
-}
-
-.day h3 {
-  color: #a5b4fc;
-  font-size: 14px;
-}
-
-.task {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: #0b1020;
-  border: 1px solid #27344d;
-  padding: 13px;
-  margin-top: 8px;
-  border-radius: 8px;
-}
-
-.task input {
-  width: 18px;
-  height: 18px;
-  accent-color: #818cf8;
-}
-
-.task.done span {
-  text-decoration: line-through;
-  color: #64748b;
-}
-
-.empty {
-  text-align: center;
-  padding: 30px 10px;
-  color: #94a3b8;
-}
-
-.empty-icon {
-  font-size: 35px;
-}
-
-footer {
-  text-align: center;
-  color: #64748b;
-  font-size: 12px;
-  padding: 30px;
-}
-
-@media (max-width: 550px) {
-  .stats {
-    grid-template-columns: 1fr;
-  }
-
-  .container {
-    margin-top: 35px;
-  }
-
-  .topbar {
-    padding: 0 5%;
-  }
-}
-body {
-  background: red !important;
-}
-/* StudyPilot visual upgrade */
-body {
-  background: #090e1d;
-  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, Arial, sans-serif;
 }
 
 .app {
-  max-width: 900px;
-  margin: 40px auto;
-  padding: 20px;
+  width: 100%;
+  max-width: 1100px;
+  margin: auto;
 }
 
 .app > h1 {
-  font-size: 42px;
+  font-size: 38px;
+  letter-spacing: -1.5px;
+  margin-bottom: 5px;
+  color: #ffffff;
+}
+
+.app > h1::first-letter {
   color: #a78bfa;
-  letter-spacing: -1px;
 }
 
 .app > p {
   color: #94a3b8;
+  margin-bottom: 32px;
+  font-size: 15px;
 }
 
 section {
-  background: linear-gradient(145deg, #19243c, #111a2d);
-  border: 1px solid #303e5c;
+  background: #111a2d;
+  border: 1px solid #25324b;
   border-radius: 18px;
-  padding: 24px;
-  margin: 22px 0;
-  box-shadow: 0 10px 30px #00000020;
+  padding: 25px;
+  margin-bottom: 22px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.15);
 }
 
 section h2 {
+  font-size: 19px;
+  font-weight: 650;
+  margin: 0 0 20px;
   color: #e2e8f0;
-  font-size: 20px;
 }
 
-section button {
+input:not([type="checkbox"]) {
+  width: 100%;
+  max-width: 100%;
+  padding: 14px 15px;
+  margin: 6px 0;
+  border: 1px solid #34435f;
   border-radius: 10px;
-  background: linear-gradient(100deg, #7c3aed, #6366f1);
-  transition: 0.2s;
+  background: #0b1425;
+  color: white;
+  font-size: 15px;
+  outline: none;
 }
 
-section button:hover {
+input:focus {
+  border-color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(139,92,246,.15);
+}
+
+input::placeholder {
+  color: #71809a;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 13px 19px;
+  margin-top: 10px;
+  background: linear-gradient(110deg, #8b5cf6, #6366f1);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .2s, filter .2s;
+}
+
+button:hover {
   transform: translateY(-2px);
-  filter: brightness(1.15);
+  filter: brightness(1.12);
+}
+
+ul {
+  padding-left: 20px;
+}
+
+li {
+  color: #cbd5e1;
+  padding: 8px 0;
+}
+
+li button {
+  margin-left: 12px;
+  padding: 7px 12px;
+  background: #35243a;
+  color: #fda4af;
 }
 
 #plan {
   display: grid;
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  color: #cbd5e1;
 }
 
-.day {
-  background: #0d172b;
-  border: 1px solid #344363;
-  border-radius: 14px;
-  padding: 16px;
+#plan h3 {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  color: #c4b5fd;
+  font-size: 18px;
 }
 
-.day h3 {
-  font-size: 17px;
-  color: #a78bfa;
-  margin-top: 0;
-}
-
-.task {
-  background: #1b2942;
-  border: 1px solid #344363;
-  border-radius: 10px;
+#plan > div {
+  background: #17243b;
+  border: 1px solid #2b3a56;
+  border-radius: 12px;
   padding: 15px;
-  transition: 0.2s;
 }
 
-.task:hover {
-  border-color: #8b5cf6;
-}
-
-.task input {
-  width: 18px;
-  height: 18px;
+#plan input[type="checkbox"] {
   accent-color: #8b5cf6;
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+
+#plan input:checked + span {
+  color: #64748b;
+  text-decoration: line-through;
 }
 
 @media (max-width: 600px) {
-  .app {
-    padding: 12px;
-    margin: 15px auto;
+  body {
+    padding: 20px 13px;
   }
 
   .app > h1 {
-    font-size: 34px;
+    font-size: 32px;
   }
 
   section {
-    padding: 17px;
+    padding: 19px;
+  }
+
+  #plan {
+    grid-template-columns: 1fr;
   }
 }
+
 
 </style>
 
