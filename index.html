@@ -227,6 +227,47 @@ function updateSubjectSelects(){
 }
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function callAI(mode,prompt,outputId){
+ const out=outputId?$(outputId):null;
+ if(out)out.textContent="StudyPilot AI is thinking...";
+
+ const context=subjects.map(s=>
+ `${s.name}: confidence ${["","low","medium","high"][s.confidence]}, priority ${s.priority}, exam ${s.date||"not set"}`
+ ).join("\n");
+
+ try{
+  const res=await fetch(API_URL,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    mode,
+    prompt,
+    context,
+    history:chatHistory.slice(-8)
+   })
+  });
+
+  const raw=await res.text();
+  let data;
+
+  try{data=JSON.parse(raw)}
+  catch{throw new Error("Cloudflare returned an invalid response: "+raw.slice(0,250))}
+
+  if(!res.ok){
+   throw new Error("HTTP "+res.status+": "+(data.error||data.message||"Unknown API error"));
+  }
+
+  if(!data.text)throw new Error("The AI returned an empty response.");
+
+  if(out)out.textContent=data.text;
+  return data.text;
+
+ }catch(e){
+  const message="AI connection error: "+e.message;
+  if(out)out.textContent=message;
+  else addBubble(message,"ai");
+  return null;
+ }
+}
  if(!API_URL.startsWith("https://")){alert("First connect your Cloudflare Worker: paste its URL into API_URL near the top of the script.");return null}
  const out=outputId?$(outputId):null;if(out)out.textContent="StudyPilot AI is thinking...";
  const context=subjects.map(s=>`${s.name}: confidence ${["","low","medium","high"][s.confidence]}, priority ${s.priority}, exam ${s.date||"not set"}`).join("\n");
